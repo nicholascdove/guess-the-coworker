@@ -4,7 +4,7 @@ import {
   writeGame, applyScores, resetGame,
 } from "./store.js";
 import {
-  validateGameDefinition, nextStatusAfterReveal, nameById,
+  validateGameDefinition, nameById,
   pointsFor, leaderboard, TOTAL_ROUNDS, HINTS_PER_ROUND,
 } from "./game-logic.js";
 import { escapeHtml } from "./player.js";
@@ -296,8 +296,11 @@ async function revealAnswer() {
     }));
     await applyScores(updates, round);
   }
+  // Every reveal lands on round_reveal (incl. the last round) so players always
+  // see their per-round result. The admin ends the game explicitly via the
+  // "Show final results" button (finishGame), which sets status "finished".
   await writeGame({
-    status: nextStatusAfterReveal(round),
+    status: "round_reveal",
     roundRevealed: true,
     revealedAnswerId: answerId,
   });

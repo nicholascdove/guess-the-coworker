@@ -180,7 +180,7 @@ function renderReveal() {
     <h3>Leaderboard</h3>
     <ol class="board">${boardHtml}</ol>
     ${myRank >= 0 ? `<p class="muted">You're #${myRank + 1} of ${board.length}.</p>` : ""}
-    ${finished ? "" : `<p class="muted">Waiting for the next round…</p>`}
+    ${finished ? "" : `<p class="muted">Waiting for the host…</p>`}
   </div>`;
 }
 

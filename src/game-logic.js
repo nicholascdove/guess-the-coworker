@@ -63,14 +63,6 @@ export function validateGameDefinition(def) {
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Status to set after revealing round `currentRound` (0-based).
- * The last round transitions the game to "finished".
- */
-export function nextStatusAfterReveal(currentRound) {
-  return currentRound + 1 >= TOTAL_ROUNDS ? "finished" : "round_reveal";
-}
-
 /** Roster name for an id, or "Unknown" if not found. */
 export function nameById(roster, id) {
   const list = Array.isArray(roster) ? roster : [];
