@@ -10,6 +10,7 @@ test("constants", () => {
 test("pointsFor: correct guess scores 6 - hintsAtGuess", () => {
   assert.equal(pointsFor({ pickId: "p1", hintsAtGuess: 1 }, "p1"), 5);
   assert.equal(pointsFor({ pickId: "p1", hintsAtGuess: 2 }, "p1"), 4);
+  assert.equal(pointsFor({ pickId: "p1", hintsAtGuess: 3 }, "p1"), 3);
   assert.equal(pointsFor({ pickId: "p1", hintsAtGuess: 5 }, "p1"), 1);
 });
 
@@ -20,7 +21,13 @@ test("pointsFor: wrong guess scores 0", () => {
 test("pointsFor: missing or malformed guess scores 0", () => {
   assert.equal(pointsFor(null, "p1"), 0);
   assert.equal(pointsFor(undefined, "p1"), 0);
-  assert.equal(pointsFor({ hintsAtGuess: 1 }, "p1"), 0);
+  assert.equal(pointsFor({ hintsAtGuess: 1 }, "p1"), 0);   // missing pickId
+  assert.equal(pointsFor({ pickId: null, hintsAtGuess: 1 }, "p1"), 0); // explicit null pickId
+});
+
+test("pointsFor: non-numeric or missing hintsAtGuess scores 0 (type guard)", () => {
+  assert.equal(pointsFor({ pickId: "p1" }, "p1"), 0);          // missing hintsAtGuess
+  assert.equal(pointsFor({ pickId: "p1", hintsAtGuess: "3" }, "p1"), 0); // string, not number
 });
 
 test("pointsFor: out-of-range hint count scores 0 (guard)", () => {
