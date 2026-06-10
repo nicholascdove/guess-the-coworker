@@ -21,8 +21,20 @@ const state = {
 };
 
 function loadDef() {
-  try { return JSON.parse(localStorage.getItem(LS_DEF)) || blankDef(); }
-  catch { return blankDef(); }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LS_DEF));
+    return isWellFormedDef(parsed) ? parsed : blankDef();
+  } catch { return blankDef(); }
+}
+/**
+ * Structural shape check (looser than validateGameDefinition, which requires a
+ * COMPLETE game). A def being edited is legitimately incomplete, but it must
+ * still have array roster/rounds with array hints, or renderSetup's .map() throws
+ * and wedges the screen. Used to reject corrupt localStorage and bad imports.
+ */
+function isWellFormedDef(def) {
+  return !!def && Array.isArray(def.roster) && Array.isArray(def.rounds) &&
+    def.rounds.every((r) => r && Array.isArray(r.hints));
 }
 function blankDef() {
   return {
@@ -168,7 +180,9 @@ function importDef() {
     const file = inp.files[0]; if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      if (!parsed.roster || !parsed.rounds) throw new Error("Missing roster/rounds.");
+      if (!isWellFormedDef(parsed)) {
+        throw new Error("Not a valid game file (needs roster[] and rounds[] with hints[]).");
+      }
       state.def = parsed; saveDef(); render();
     } catch (e) {
       alert("Import failed: " + e.message);
