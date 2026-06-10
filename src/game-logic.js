@@ -42,7 +42,9 @@ export function validateGameDefinition(def) {
     errors.push("Every roster entry needs a non-empty name.");
   }
 
-  const rosterIds = new Set(roster.map((p) => p?.id));
+  const rosterIds = new Set(
+    roster.map((p) => p?.id).filter((id) => id !== undefined)
+  );
 
   if (rounds.length !== TOTAL_ROUNDS) {
     errors.push(`Game needs exactly ${TOTAL_ROUNDS} rounds.`);

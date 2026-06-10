@@ -87,6 +87,7 @@ test("validateGameDefinition: roster names must be non-empty", () => {
   def.roster[1].name = "   ";
   const res = validateGameDefinition(def);
   assert.equal(res.valid, false);
+  assert.ok(res.errors.some((e) => /roster/i.test(e)));
 });
 
 test("validateGameDefinition: needs exactly TOTAL_ROUNDS rounds", () => {
@@ -102,6 +103,7 @@ test("validateGameDefinition: each round needs HINTS_PER_ROUND non-empty hints",
   def.rounds[0].hints = ["a", "b", "c", "d", ""];
   const res = validateGameDefinition(def);
   assert.equal(res.valid, false);
+  assert.ok(res.errors.some((e) => /round/i.test(e)));
 });
 
 test("validateGameDefinition: each round answerId must exist in roster", () => {
@@ -110,4 +112,17 @@ test("validateGameDefinition: each round answerId must exist in roster", () => {
   const res = validateGameDefinition(def);
   assert.equal(res.valid, false);
   assert.ok(res.errors.some((e) => /answer/i.test(e)));
+});
+
+test("validateGameDefinition: null/undefined def is invalid, not a throw", () => {
+  assert.equal(validateGameDefinition(null).valid, false);
+  assert.equal(validateGameDefinition(undefined).valid, false);
+});
+
+test("validateGameDefinition: whitespace-only hint is rejected", () => {
+  const def = validDef();
+  def.rounds[0].hints = ["a", "b", "c", "d", "   "];
+  const res = validateGameDefinition(def);
+  assert.equal(res.valid, false);
+  assert.ok(res.errors.some((e) => /round/i.test(e)));
 });
