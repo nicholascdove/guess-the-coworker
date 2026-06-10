@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pointsFor, HINTS_PER_ROUND, TOTAL_ROUNDS } from "../src/game-logic.js";
+import { leaderboard } from "../src/game-logic.js";
 
 test("constants", () => {
   assert.equal(HINTS_PER_ROUND, 5);
@@ -33,4 +34,24 @@ test("pointsFor: non-numeric or missing hintsAtGuess scores 0 (type guard)", () 
 test("pointsFor: out-of-range hint count scores 0 (guard)", () => {
   assert.equal(pointsFor({ pickId: "p1", hintsAtGuess: 0 }, "p1"), 0);
   assert.equal(pointsFor({ pickId: "p1", hintsAtGuess: 6 }, "p1"), 0);
+});
+
+test("leaderboard: sorts by totalScore desc, then name asc", () => {
+  const players = [
+    { playerId: "a", name: "Zoe", totalScore: 3 },
+    { playerId: "b", name: "Amy", totalScore: 8 },
+    { playerId: "c", name: "Bob", totalScore: 8 },
+  ];
+  const ranked = leaderboard(players);
+  assert.deepEqual(ranked.map((p) => p.playerId), ["b", "c", "a"]);
+});
+
+test("leaderboard: does not mutate input", () => {
+  const players = [
+    { playerId: "a", name: "Zoe", totalScore: 3 },
+    { playerId: "b", name: "Amy", totalScore: 8 },
+  ];
+  const copy = JSON.parse(JSON.stringify(players));
+  leaderboard(players);
+  assert.deepEqual(players, copy);
 });

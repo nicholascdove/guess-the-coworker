@@ -15,3 +15,13 @@ export function pointsFor(guess, answerId) {
   if (typeof h !== "number" || h < 1 || h > HINTS_PER_ROUND) return 0;
   return HINTS_PER_ROUND + 1 - h;
 }
+
+/**
+ * Rank players for the leaderboard: highest totalScore first,
+ * ties broken alphabetically by name. Returns a new array.
+ */
+export function leaderboard(players) {
+  return [...players].sort(
+    (a, b) => b.totalScore - a.totalScore || a.name.localeCompare(b.name)
+  );
+}
