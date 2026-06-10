@@ -91,7 +91,7 @@ function renderWaiting() {
 }
 
 function myGuessThisRound() {
-  const r = state.game.currentRound;
+  const r = state.game?.currentRound;
   return state.me?.roundGuesses?.[r] || null;
 }
 
@@ -108,7 +108,7 @@ function renderRound() {
 
   const picksHtml = (g.roster || []).map((p) =>
     `<button class="pick${locked?.pickId === p.id ? " selected" : ""}"
-       data-id="${p.id}" ${canGuess ? "" : "disabled"}>${escapeHtml(p.name)}</button>`
+       data-id="${escapeHtml(p.id)}" ${canGuess ? "" : "disabled"}>${escapeHtml(p.name)}</button>`
   ).join("");
 
   const potential = hints.length ? (HINTS_PER_ROUND + 1 - hints.length) : 0;
