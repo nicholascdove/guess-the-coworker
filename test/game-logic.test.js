@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pointsFor, HINTS_PER_ROUND, TOTAL_ROUNDS, leaderboard, validateGameDefinition } from "../src/game-logic.js";
+import { pointsFor, HINTS_PER_ROUND, TOTAL_ROUNDS, leaderboard, validateGameDefinition, nextStatusAfterReveal, nameById } from "../src/game-logic.js";
 
 test("constants", () => {
   assert.equal(HINTS_PER_ROUND, 5);
@@ -125,4 +125,20 @@ test("validateGameDefinition: whitespace-only hint is rejected", () => {
   const res = validateGameDefinition(def);
   assert.equal(res.valid, false);
   assert.ok(res.errors.some((e) => /round/i.test(e)));
+});
+
+test("nextStatusAfterReveal: mid-game stays in round_reveal", () => {
+  assert.equal(nextStatusAfterReveal(0), "round_reveal");
+  assert.equal(nextStatusAfterReveal(1), "round_reveal");
+});
+
+test("nextStatusAfterReveal: last round finishes the game", () => {
+  assert.equal(nextStatusAfterReveal(2), "finished");
+});
+
+test("nameById: looks up a roster name, falls back to 'Unknown'", () => {
+  const roster = [{ id: "p1", name: "Alice" }, { id: "p2", name: "Bob" }];
+  assert.equal(nameById(roster, "p2"), "Bob");
+  assert.equal(nameById(roster, "ghost"), "Unknown");
+  assert.equal(nameById(roster, null), "Unknown");
 });
