@@ -1,6 +1,6 @@
 import {
   doc, collection, onSnapshot, getDoc, getDocs,
-  setDoc, updateDoc, deleteDoc, writeBatch, arrayUnion,
+  setDoc, updateDoc, writeBatch, arrayUnion,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "./firebase.js";
 
@@ -67,7 +67,13 @@ export async function applyScores(updates, roundIndex) {
   await batch.commit();
 }
 
-/** Delete all players and reset the game document to idle. */
+/**
+ * Delete all players and reset the game document to idle.
+ * Note: this is two independent writes (batch-delete players, then reset the
+ * game doc) — Firestore can't atomically combine a dynamic-size delete with a
+ * separate doc write. If one half fails the other still applies; acceptable for
+ * a manual admin reset.
+ */
 export async function resetGame() {
   const snap = await getDocs(playersCol);
   const batch = writeBatch(db);
