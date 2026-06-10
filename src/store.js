@@ -37,13 +37,19 @@ export async function readGame() {
   return snap.exists() ? snap.data() : null;
 }
 
-/** Create/ensure a player document. Does not reset score if it exists. */
+/**
+ * Create the player document if it doesn't exist (initial score 0, no guesses).
+ * If it already exists, only update the name — never resets an existing score
+ * or guesses. Safe to call repeatedly (idempotent re-registration).
+ */
 export async function joinPlayer(playerId, name) {
-  await setDoc(
-    playerDoc(playerId),
-    { name, totalScore: 0, roundGuesses: {} },
-    { merge: true }
-  );
+  const ref = playerDoc(playerId);
+  const snap = await getDoc(ref);
+  if (snap.exists()) {
+    await updateDoc(ref, { name });
+  } else {
+    await setDoc(ref, { name, totalScore: 0, roundGuesses: {} });
+  }
 }
 
 /** Lock in a guess for a round. Stored under roundGuesses.<roundIndex>. */

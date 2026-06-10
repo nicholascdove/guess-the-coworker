@@ -24,14 +24,19 @@ export function startPlayer(root) {
   render();
 }
 
+let registering = false;
 /**
  * If we have a saved identity but our player doc is gone (e.g. the admin reset
  * the game) and a NEW lobby has opened, re-create our doc so guesses work and we
- * appear on the leaderboard. Only fires at "lobby" so it never zeroes a live score.
+ * appear on the leaderboard. Only fires at "lobby"; joinPlayer is idempotent and
+ * never resets an existing score (see store.js), so this is safe.
  */
-function ensureRegistered() {
+async function ensureRegistered() {
+  if (registering) return;
   if (state.playerId && state.name && state.game?.status === "lobby" && !state.me) {
-    joinPlayer(state.playerId, state.name);
+    registering = true;
+    try { await joinPlayer(state.playerId, state.name); }
+    finally { registering = false; }
   }
 }
 
@@ -59,7 +64,13 @@ function renderJoin() {
     if (!name) { input.focus(); return; }
     btn.disabled = true;
     const id = state.playerId || crypto.randomUUID();
-    await joinPlayer(id, name);
+    try {
+      await joinPlayer(id, name);
+    } catch (err) {
+      btn.disabled = false;
+      alert("Couldn't join — try again: " + err.message);
+      return;
+    }
     localStorage.setItem(LS_ID, id);
     localStorage.setItem(LS_NAME, name);
     state.playerId = id; state.name = name;
