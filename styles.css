@@ -41,3 +41,14 @@ ol.board li { display: flex; justify-content: space-between;
 @media (min-width: 760px) {
   .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 }
+
+@media (max-width: 520px) {
+  .app { padding: 12px; }
+  .topbar h1 { font-size: 1rem; }
+  .pick { padding: 14px 12px; }     /* bigger tap targets on phones */
+  button { padding: 14px 16px; width: 100%; }
+  .row { gap: 8px; }
+  .row button { width: auto; flex: 1; }
+}
+.pick:active { transform: scale(0.99); }
+ol.board li strong { font-variant-numeric: tabular-nums; }
