@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pointsFor, HINTS_PER_ROUND, TOTAL_ROUNDS, leaderboard } from "../src/game-logic.js";
+import { pointsFor, HINTS_PER_ROUND, TOTAL_ROUNDS, leaderboard, validateGameDefinition } from "../src/game-logic.js";
 
 test("constants", () => {
   assert.equal(HINTS_PER_ROUND, 5);
@@ -53,4 +53,61 @@ test("leaderboard: does not mutate input", () => {
   const copy = JSON.parse(JSON.stringify(players));
   leaderboard(players);
   assert.deepEqual(players, copy);
+});
+
+const validDef = () => ({
+  roster: [
+    { id: "p1", name: "Alice" },
+    { id: "p2", name: "Bob" },
+    { id: "p3", name: "Cara" },
+  ],
+  rounds: [
+    { answerId: "p1", hints: ["a", "b", "c", "d", "e"] },
+    { answerId: "p2", hints: ["a", "b", "c", "d", "e"] },
+    { answerId: "p3", hints: ["a", "b", "c", "d", "e"] },
+  ],
+});
+
+test("validateGameDefinition: a complete definition is valid", () => {
+  const res = validateGameDefinition(validDef());
+  assert.equal(res.valid, true);
+  assert.deepEqual(res.errors, []);
+});
+
+test("validateGameDefinition: roster needs >= 2 named people", () => {
+  const def = validDef();
+  def.roster = [{ id: "p1", name: "Alice" }];
+  const res = validateGameDefinition(def);
+  assert.equal(res.valid, false);
+  assert.ok(res.errors.some((e) => /roster/i.test(e)));
+});
+
+test("validateGameDefinition: roster names must be non-empty", () => {
+  const def = validDef();
+  def.roster[1].name = "   ";
+  const res = validateGameDefinition(def);
+  assert.equal(res.valid, false);
+});
+
+test("validateGameDefinition: needs exactly TOTAL_ROUNDS rounds", () => {
+  const def = validDef();
+  def.rounds = def.rounds.slice(0, 2);
+  const res = validateGameDefinition(def);
+  assert.equal(res.valid, false);
+  assert.ok(res.errors.some((e) => /round/i.test(e)));
+});
+
+test("validateGameDefinition: each round needs HINTS_PER_ROUND non-empty hints", () => {
+  const def = validDef();
+  def.rounds[0].hints = ["a", "b", "c", "d", ""];
+  const res = validateGameDefinition(def);
+  assert.equal(res.valid, false);
+});
+
+test("validateGameDefinition: each round answerId must exist in roster", () => {
+  const def = validDef();
+  def.rounds[0].answerId = "ghost";
+  const res = validateGameDefinition(def);
+  assert.equal(res.valid, false);
+  assert.ok(res.errors.some((e) => /answer/i.test(e)));
 });

@@ -25,3 +25,38 @@ export function leaderboard(players) {
     (a, b) => b.totalScore - a.totalScore || a.name.localeCompare(b.name)
   );
 }
+
+/**
+ * Validate the admin's local game definition.
+ * Returns { valid: boolean, errors: string[] }.
+ */
+export function validateGameDefinition(def) {
+  const errors = [];
+  const roster = Array.isArray(def?.roster) ? def.roster : [];
+  const rounds = Array.isArray(def?.rounds) ? def.rounds : [];
+
+  if (roster.length < 2) {
+    errors.push("Roster needs at least 2 people.");
+  }
+  if (roster.some((p) => !p || typeof p.name !== "string" || p.name.trim() === "")) {
+    errors.push("Every roster entry needs a non-empty name.");
+  }
+
+  const rosterIds = new Set(roster.map((p) => p?.id));
+
+  if (rounds.length !== TOTAL_ROUNDS) {
+    errors.push(`Game needs exactly ${TOTAL_ROUNDS} rounds.`);
+  }
+  rounds.forEach((round, i) => {
+    const hints = Array.isArray(round?.hints) ? round.hints : [];
+    if (hints.length !== HINTS_PER_ROUND ||
+        hints.some((h) => typeof h !== "string" || h.trim() === "")) {
+      errors.push(`Round ${i + 1} needs ${HINTS_PER_ROUND} non-empty hints.`);
+    }
+    if (!rosterIds.has(round?.answerId)) {
+      errors.push(`Round ${i + 1} answer must be a roster member.`);
+    }
+  });
+
+  return { valid: errors.length === 0, errors };
+}
