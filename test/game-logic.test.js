@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pointsFor, HINTS_PER_ROUND, TOTAL_ROUNDS } from "../src/game-logic.js";
-import { leaderboard } from "../src/game-logic.js";
+import { pointsFor, HINTS_PER_ROUND, TOTAL_ROUNDS, leaderboard } from "../src/game-logic.js";
 
 test("constants", () => {
   assert.equal(HINTS_PER_ROUND, 5);
