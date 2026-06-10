@@ -1,0 +1,9 @@
+# Brainstorming visual-companion artifacts
+.superpowers/
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Node (tests only; app has no build step)
+node_modules/
