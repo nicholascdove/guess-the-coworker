@@ -73,6 +73,7 @@ export function nextStatusAfterReveal(currentRound) {
 
 /** Roster name for an id, or "Unknown" if not found. */
 export function nameById(roster, id) {
-  const found = (roster || []).find((p) => p?.id === id);
+  const list = Array.isArray(roster) ? roster : [];
+  const found = list.find((p) => p?.id === id);
   return found ? found.name : "Unknown";
 }
