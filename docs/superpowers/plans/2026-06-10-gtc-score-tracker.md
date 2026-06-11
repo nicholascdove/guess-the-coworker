@@ -73,7 +73,7 @@ If it still errors, run `brew reinstall node` again after `brew update`, or inst
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test"
   }
 }
 ```
@@ -82,9 +82,9 @@ If it still errors, run `brew reinstall node` again after `brew update`, or inst
 
 Run:
 ```bash
-mkdir -p src test && node --test test/
+mkdir -p src test && node --test
 ```
-Expected: exits 0 with output like `tests 0` / `pass 0` (no test files yet is fine).
+Note: with zero test files Node exits non-zero ("Could not find any test files") — that's expected and harmless; Task 2 adds the first test file. (Use `node --test`, not `node --test test/`: on Node 26+ the directory-argument form emits a spurious phantom failure.)
 
 - [ ] **Step 5: Commit**
 

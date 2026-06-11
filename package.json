@@ -1,0 +1,10 @@
+{
+  "name": "gtc-score-tracker",
+  "version": "1.0.0",
+  "description": "Guess-the-coworker icebreaker score tracker",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

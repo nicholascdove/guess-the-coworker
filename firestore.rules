@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only the single live game and its players are accessible.
+    // No Firebase Auth in this app, so access is open within this path.
+    // Nothing secret is stored here (see design spec §4, §8).
+    match /games/current {
+      allow read, write: if true;
+      match /players/{playerId} {
+        allow read, write: if true;
+      }
+    }
+    // Everything else is locked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
