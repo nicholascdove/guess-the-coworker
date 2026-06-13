@@ -7,3 +7,7 @@
 
 # Node (tests only; app has no build step)
 node_modules/
+
+# Local game definition files (roster/answers/hints) — imported via the admin
+# panel, not part of the app. May contain real names; keep out of the repo.
+gtc-*.json
